@@ -15,6 +15,7 @@ $isLocalAsset = static fn ($path): bool => is_string($path)
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= h($pageTitle) ?> | DriveGo</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/logo.svg">
   <link rel="stylesheet" href="/assets/css/style.css">
   <?php foreach ($pageStyles as $asset): ?>
     <?php if ($isLocalAsset($asset)): ?><link rel="stylesheet" href="<?= h($asset) ?>"><?php endif; ?>
