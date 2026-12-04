@@ -1,5 +1,6 @@
 <?php
 require dirname(__DIR__) . '/app/bootstrap.php';
+require_method(['GET', 'HEAD']);
 $pageTitle = 'Home';
 $activePage = 'home';
 $cars = [];
@@ -69,13 +70,13 @@ require dirname(__DIR__) . '/app/partials/header.php';
 <a class="text-link" href="/cars.php">View all cars <span aria-hidden="true">↗</span>
 </a>
 </div>
-    
+
 <?php if ($fleetUnavailable): ?>
 <p class="alert">The fleet is unavailable right now. Please try again later.</p>
-    
+
 <?php elseif (!$cars): ?>
 <p class="alert">There are no cars to show right now.</p>
-    
+
 <?php else: ?>
 <div class="fleet-grid">
 
