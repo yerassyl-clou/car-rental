@@ -1,0 +1,11 @@
+# DriveGo
+
+DriveGo — учебный multi-page сайт на PHP 8.1+, MySQL 8/InnoDB, PDO, HTML/CSS и Vanilla JS/Fetch. Интерфейс на английском, документы и пояснения для защиты на русском. SQL хранит пользователей, роли, каталог, брони и отзывы.
+
+1. По task URL откройте канонический `docs/task-*/README.md`, прочитайте все указанные в нём файлы. [Индекс](docs/README.md) связывает требования, контракты и проверки.
+2. До правок проверьте `git status --short --branch`, `git fetch origin --tags`, `git rev-parse --verify 'endterm-foundation-v1^{commit}'` и `git merge-base --is-ancestor endterm-foundation-v1 HEAD` после выбора ветки. Для новой ветки используйте `git switch -c <feature-branch> endterm-foundation-v1`. Грязное дерево сохраняйте, используя отдельный worktree. Подробности и проверки для прежней ветки в [Git workflow](docs/GIT_WORKFLOW.md).
+3. Подготовьте отдельную локальную БД по [README](README.md): `mysql -u root -p drivego < database/schema.sql`, затем `mysql -u root -p drivego < database/seed.sql`, `cp app/config.example.php app/config.local.php`, настройте подключение и запустите `php -S localhost:8080 -t public`. Убедитесь, что это тестовая БД.
+4. Составьте короткий план, затем реализуйте задачу и выполните проверки. Соблюдайте [зоны владения](docs/FILE_OWNERSHIP.md). URL на `main` служит точкой входа в документацию. Изменения принадлежат указанной feature-ветке, PR направляется в `develop`.
+5. Используйте PDO-параметры, актуальные роли и проверки владельца на сервере, CSRF на все мутации, экранирование HTML и безопасные DOM API. Общие функции подключайте через `app/bootstrap.php` до вывода. Подробности в [контрактах](docs/contracts/README.md).
+6. Держите код простым и модульным. Код вне document root помещайте в `app/`; endpoints и ассеты — в `public/`; SQL — в `database/`. Согласуйте изменение общего контракта отдельным PR с Yerassyl. Пока он рассматривается, продолжайте независимые части.
+7. Запустите `find app public -type f -name '*.php' -exec php -l {} \;` и сценарии из [TESTING_GUIDE](TESTING_GUIDE.md). Зафиксируйте фактические PASS, FAIL и NOT RUN с доказательствами. Проверьте статус и diff, коммитьте свои файлы под своей учётной записью, положите результаты и ограничения в PR.
