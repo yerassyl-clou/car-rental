@@ -11,7 +11,8 @@
 
 ## Run record
 
-- PHP 8.5.11 + MySQL 8.4.11. PHP lint прошёл на 24 файлах app/public. `tests/smoke.sh` PASS на локальном SQL-backed сервере, включая links/assets, seed login, invalid password, CSRF, session/role/logout, envelope и приватные/legacy пути. Core отдельно проверил session ID rotation, HttpOnly/SameSite, контроль владельца confirmation, DB constraints, helpers и удаление машины без зависимых броней внутри тестовой транзакции с rollback.
+- PHP 8.5.11 + MySQL 8.4.11. PHP lint прошёл на 25 отслеживаемых файлах app/public. `tests/smoke.sh` PASS на локальном SQL-backed сервере, включая links/assets, seed login, invalid password, CSRF, session/role/logout, envelope и приватные/legacy пути. Core отдельно проверил session ID rotation, HttpOnly/SameSite, контроль владельца confirmation, DB constraints, helpers и удаление машины без зависимых броней внутри тестовой транзакции с rollback.
 - Fresh MySQL schema/seed import PASS в отдельном datadir на копии отслеживаемых файлов; повторный smoke PASS. При остановленной тестовой DB POST login вернул HTTP 500 с общим сообщением. Девять таблиц, 3 users, 14 cars (13 active), 7 bookings, 2 reviews, 15 history; Home отображает первые три доступных seed модели.
+- Q01–Q10 сверены с seed прямыми read-only SELECT в MySQL 8.4.11. Результаты совпали с [контрактом SQL](SQL_REQUIREMENTS.md). Приёмка этих запросов в пользовательских экранах остаётся задачей feature-веток.
 - [Визуальный отчёт](../tests/visual/README.md) содержит размеры и screenshots. [Источники ассетов](ASSETS.md) фиксируют авторство и fallback. Для фото без локального файла предусмотрен placeholder.
 - Feature/end-to-end acceptance, deployment и production DB — NOT RUN. Публикация и подтверждение task URLs отслеживаются отдельно в [Git workflow](GIT_WORKFLOW.md).
