@@ -1,120 +1,23 @@
-# Руководство по тестированию функций аутентификации
+# Как проверять DriveGo
 
-## Запуск проекта
+Настройте отдельную локальную БД по [README](README.md). Полная матрица с входными данными, ожидаемыми результатами и evidence — [tests/TEST_CASES.md](tests/TEST_CASES.md).
 
-1. Откройте проект в VS Code
-2. Правой кнопкой на `index.html` → **Open with Live Server**
-3. Откройте консоль браузера (F12 → Console)
-
-## Сценарии тестирования
-
-### 1. Регистрация нового пользователя
-
-**Успешный сценарий:**
-1. Перейдите на страницу Register
-2. Заполните все обязательные поля:
-   - First Name: `John`
-   - Last Name: `Doe`
-   - Email: `john@test.com`
-   - Phone: `+77011234567` (опционально)
-   - Password: `test123`
-   - Confirm Password: `test123`
-3. Нажмите Register
-4. **Ожидаемый результат:** переход на главную страницу, в навбаре появились Profile и Logout
-
-**Проверка валидации (каждый сценарий отдельно):**
-- Пустая форма → "First name is required", "Last name is required" и т.д.
-- Неверный email (например, `test@`) → "Please enter a valid email"
-- Короткий пароль (`123`) → "Password must be at least 6 characters"
-- Разные пароли → "Passwords do not match"
-- Повторная регистрация того же email → "This email is already registered"
-- Неверный формат телефона → "Please enter a valid phone number"
-
-### 2. Вход в систему
-
-**Успешный сценарий:**
-1. Перейдите на страницу Login
-2. Введите:
-   - Email: `admin@drivego.com`
-   - Password: `admin123`
-3. Нажмите Login
-4. **Ожидаемый результат:** переход на главную, в навбаре появился пункт Admin
-
-**Проверка валидации:**
-- Пустые поля → "Email is required", "Password is required"
-- Несуществующий email → "User with this email does not exist"
-- Неверный пароль → "Incorrect password"
-
-### 3. Редирект вошедших пользователей
-
-1. Войдите в систему под любым пользователем
-2. Попробуйте открыть `/login.html` или `/register.html` напрямую
-3. **Ожидаемый результат:** автоматический редирект на главную страницу
-
-### 4. Выход из системы
-
-1. Войдите в систему
-2. Нажмите Logout в навбаре
-3. **Ожидаемый результат:** переход на страницу Login, навбар показывает пункт Login вместо Profile/Logout
-
-### 5. Форма обратной связи (Contact)
-
-**Успешный сценарий:**
-1. Перейдите на страницу Contact
-2. Заполните форму:
-   - Your Name: `Test User`
-   - Your Email: `test@example.com`
-   - Message: `Test message`
-3. Нажмите Send Message
-4. **Ожидаемый результат:** зелёное сообщение "Thank you for your message!", форма очищена
-
-**Проверка валидации:**
-- Пустое имя → "Name is required"
-- Пустой email → "Email is required"
-- Неверный email → "Please enter a valid email"
-- Пустое сообщение → "Message is required"
-
-### 6. Навигация и адаптивность
-
-**Десктоп (> 900px):**
-- Все пункты меню видны горизонтально
-- Admin виден только администратору
-
-**Планшет/телефон (< 900px):**
-- Появляется кнопка бургер-меню (☰)
-- Клик открывает вертикальное меню
-- Формы адаптируются к ширине экрана
-
-**Активная страница:**
-- Текущая страница подсвечена в навбаре (белый текст + синяя линия снизу)
-
-## Проверка данных в консоли
-
-```javascript
-// Просмотр всех пользователей
-getUsers()
-
-// Просмотр текущего пользователя
-getCurrentUser()
-
-// Быстрый вход админом (id: 1)
-setSession(1)
-// После этого обновите страницу
-
-// Сброс всех данных
-localStorage.clear()
-// После этого обновите страницу
+```sh
+find app public -type f -name '*.php' -exec php -l {} \;
+git diff --check
+sh tests/smoke.sh http://localhost:8080
 ```
 
-## Чек-лист перед отправкой
+Запустите smoke на base перед реализацией. Скрипт проверяет явные 501 foundation. После реализации прогоняйте тесты своего модуля. При интеграции Yerassyl заменяет проверки 501 проверками фактических endpoint responses. Для локальных DB fixture counts используйте следующий запрос:
 
-- [ ] Регистрация работает, создаётся новый пользователь
-- [ ] Вход работает, сессия сохраняется
-- [ ] Показываются минимум 5 разных ошибок валидации
-- [ ] Редирект вошедших пользователей с login/register на главную
-- [ ] Logout работает
-- [ ] Навбар показывает правильные пункты (guest/user/admin)
-- [ ] About страница содержит контент о компании
-- [ ] Contact содержит контакты и форму обратной связи
-- [ ] Формы адаптивны на мобильных устройствах
-- [ ] Нет красных ошибок в консоли браузера
+```sql
+SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE();
+SELECT COUNT(*) AS users FROM users;
+SELECT COUNT(*) AS cars, SUM(is_active) AS active_cars FROM cars;
+SELECT COUNT(*) AS bookings FROM bookings;
+SELECT COUNT(*) AS reviews FROM reviews;
+SELECT COUNT(*) AS history FROM booking_status_history;
+```
+
+Ожидание при свежем импорте: 9 таблиц, 3 users, 14 cars / 13 active, 7 bookings, 2 reviews, 15 history.
+Для каждого PR фиксируйте дату, точный коммит, версии PHP/MySQL, seed или новые fixture, результат PASS/FAIL/NOT RUN и ссылку на доказательство. Для feature tests используйте отдельную локальную базу и чистые сессии. [Состояние Foundation](docs/FOUNDATION_STATUS.md) фиксирует фактический прогон и известные ограничения.
