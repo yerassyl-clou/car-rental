@@ -82,7 +82,7 @@ require dirname(__DIR__) . '/app/partials/header.php';
 <?php foreach ($cars as $car):
       $name = $car['brand_name'] . ' ' . $car['model'];
       $image = $car['image_path'] ?? '';
-      $safeImage = is_string($image) && preg_match('#^/assets/images/[a-zA-Z0-9._-]+$#', $image) && is_file(__DIR__ . $image);
+      $safeImage = is_string($image) && preg_match('#^/assets/images/(?:cars/)?[a-zA-Z0-9._-]+$#', $image) && is_file(__DIR__ . $image);
     ?>
 <article class="fleet-card">
 <div class="car-image">
