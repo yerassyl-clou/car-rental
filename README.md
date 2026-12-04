@@ -4,7 +4,7 @@ DriveGo — учебный сервис аренды автомобилей. Fou
 
 ## Запуск с чистого клона
 
-Нужны PHP 8.1+ с `pdo_mysql`, MySQL 8.0.16+ и Git. Для текущей локальной ветки выполните `git switch chore/endterm-foundation` в существующем рабочем дереве. Для опубликованной foundation-ветки до merge выполните `git fetch origin chore/endterm-foundation`, затем `git switch -c chore/endterm-foundation --track origin/chore/endterm-foundation`. После merge проверенный base для новых задач — `endterm-foundation-v1`. Запустите свой локальный MySQL. Под административным аккаунтом локальной БД создайте отдельную схему и пользователя. Замените `choose-a-local-password` своим локальным паролем и используйте его в `app/config.local.php`.
+Нужны PHP 8.1+ с `pdo_mysql`, MySQL 8.0.16+ и Git. Участники создают feature-ветки от актуального `origin/develop` после синхронизации документации. [Порядок работы с ветками](docs/GIT_WORKFLOW.md) Запустите свой локальный MySQL. Под административным аккаунтом локальной БД создайте отдельную схему и пользователя. Замените `choose-a-local-password` своим локальным паролем и используйте его в `app/config.local.php`.
 
 ```sh
 git clone https://github.com/yerassyl-clou/car-rental.git
@@ -44,3 +44,4 @@ php -S localhost:8080 -t public
 - [Ветки и PR](docs/GIT_WORKFLOW.md)
 - [Локальные проверки](TESTING_GUIDE.md)
 - [Инструкции для агентов](AGENTS.md)
+- [Обязательные правила кода](docs/CODING_STANDARDS.md) и [руководство по защите](docs/DEFENSE_GUIDE.md)

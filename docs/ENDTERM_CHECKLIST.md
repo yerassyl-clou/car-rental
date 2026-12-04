@@ -74,6 +74,10 @@
 
 Midterm дополнительно: first/last/email/password/confirm и уникальность — T13/T14; login→Home/nav — T03/T01; profile/edit/history — T23; подтверждение T20; 6–8 автомобилей T02/T17; admin content T24; минимум пять validation errors T14; desktop/tablet/mobile и общий footer T28.
 
+## Дополнительные критерии команды
+
+Все официальные разделы 1–9 действуют в полном объёме. Команда также проверяет beginner-level код, русские комментарии в новых и принадлежащих участнику существующих файлах, работу серверных сценариев без JS и свой `EXPLANATION.md`. AJAX, DOM и JSON в разделах 5–6 проверяются отдельно с включённым JS. Состояние новых командных проверок записывается в [T31–T35](../tests/TEST_CASES.md). [Правила кода](CODING_STANDARDS.md) · [Руководство по защите](DEFENSE_GUIDE.md)
+
 ## Порядок защиты
 
 1. Yerassyl: [README](../README.md) / T02 → вход Alice и admin → auth.php/PDO/roles → T03/T06/T08. Покажите понятный отказ при отсутствующем CSRF и новый успех после обновления формы.
