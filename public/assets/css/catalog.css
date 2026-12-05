@@ -1,0 +1,94 @@
+.catalog-page {
+    padding-block: 2.5rem 4rem;
+}
+
+.catalog-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--soft);
+    border-radius: var(--radius);
+}
+
+.catalog-filters .input {
+    width: 100%;
+    min-width: 0;
+}
+
+.catalog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.catalog-page .field-error {
+    color: #9c2424;
+}
+
+.catalog-page [hidden] {
+    display: none;
+}
+
+.catalog-page .car-info h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    overflow-wrap: anywhere;
+}
+
+.catalog-page .car-bottom {
+    flex-wrap: wrap;
+}
+
+.catalog-pagination {
+    align-items: center;
+    margin-top: 1.5rem;
+}
+
+.detail-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: 1.5rem;
+}
+
+.detail-image {
+    align-self: start;
+    border-radius: var(--radius);
+    min-height: 14rem;
+}
+
+.rental-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+}
+
+.rental-facts div {
+    padding: .75rem;
+    background: var(--soft);
+    border-radius: var(--radius);
+}
+
+.rental-facts dd {
+    margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.feature-list {
+    padding-left: 1.25rem;
+}
+
+@media (max-width: 850px) {
+    .catalog-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .catalog-filters, .detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
