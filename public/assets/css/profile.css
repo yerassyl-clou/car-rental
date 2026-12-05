@@ -1,0 +1,78 @@
+/* Стили страницы профиля. Общие классы (.card, .table, .input, .button) берутся из style.css. */
+.profile-page {
+  padding: 40px 0 72px;
+}
+.profile-page section {
+  margin-top: 32px;
+}
+.profile-card {
+  padding: 24px;
+}
+/* Форма профиля: три поля в ряд на широком экране, одна колонка на телефоне. */
+.profile-form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.profile-form .form-note,
+.profile-form button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+/* Сообщения об успехе и ошибке. */
+.alert--success {
+  border-color: #8cc4a0;
+  background: #eef8f1;
+}
+.alert--error {
+  border-color: #d99a9a;
+  background: #fcf0f0;
+}
+.field-error {
+  margin: 0;
+  color: #a12727;
+  font-size: .8rem;
+}
+/* Таблица прокручивается горизонтально на узком экране. */
+.table-wrap {
+  position: relative; /* скрытые подписи (position: absolute) остаются внутри прокрутки */
+  overflow-x: auto;
+}
+.button--small {
+  min-height: 36px;
+  padding: 8px 14px;
+}
+/* Цветная метка статуса брони. */
+.status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  background: var(--soft);
+}
+.status--pending { background: #fff4d6; }
+.status--confirmed { background: #dde9f8; }
+.status--completed { background: #e1f3e6; }
+.status--cancelled { background: #f1e3e3; }
+.review-box summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 700;
+}
+.review-box form {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  min-width: 240px;
+}
+.char-counter {
+  font-size: .75rem;
+  color: var(--muted);
+}
+@media (max-width: 800px) {
+  .profile-form {
+    grid-template-columns: 1fr;
+  }
+}
