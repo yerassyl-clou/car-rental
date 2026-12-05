@@ -1,0 +1,147 @@
+/* Стили админки. Общие сообщения, таблицы и метки статуса подключаются из profile.css. */
+.admin-page {
+  padding: 40px 0 72px;
+}
+.admin-page section {
+  margin-top: 32px;
+}
+.admin-card {
+  padding: 24px;
+}
+/* Меню разделов админки. */
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+.admin-nav a {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: .9rem;
+}
+.admin-nav a[aria-current="page"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+/* Форма в одну строку: поля и кнопка рядом. */
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+}
+.row-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.row-form .input {
+  min-height: 38px;
+  padding: 6px 10px;
+}
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.button--danger {
+  color: #a12727;
+}
+/* Форма машины: сетка из двух колонок, длинные поля на всю ширину. */
+.car-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.form-field--wide {
+  grid-column: 1 / -1;
+}
+.feature-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 12px 16px;
+}
+.form-actions {
+  display: flex;
+  gap: 12px;
+}
+/* Скрываем подпись визуально, но оставляем её для экранного диктора. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.history-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: .85rem;
+}
+.history-list small {
+  display: block;
+  color: var(--muted);
+}
+/* Состояния загрузки отчётов. */
+.report-status {
+  margin: 12px 0 0;
+  font-weight: 700;
+}
+.report-status--loading { color: var(--muted); }
+.report-status--success { color: #1f6b3a; }
+.report-status--empty { color: var(--muted); }
+.report-status--error { color: #a12727; }
+/* Отчёты: две колонки на широком экране. */
+.report-grid {
+  display: grid;
+  /* minmax(0, 1fr): колонка не растягивается шире экрана из-за широкой таблицы */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+}
+/* Горизонтальный график: подпись, полоса, число. */
+.bar-chart {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  gap: 10px;
+}
+.bar-chart__item {
+  display: grid;
+  grid-template-columns: 180px 1fr 100px;
+  gap: 12px;
+  align-items: center;
+}
+.bar-chart__track {
+  height: 22px;
+  background: var(--soft);
+  border-radius: 4px;
+}
+.bar-chart__bar {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: 4px;
+}
+.bar-chart__value {
+  font-size: .9rem;
+}
+@media (max-width: 800px) {
+  .car-form,
+  .report-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bar-chart__item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
