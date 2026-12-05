@@ -3,23 +3,29 @@ SET time_zone = '+00:00';
 
 -- Только для локальной разработки. Asia/Almaty использует UTC+05:00.
 SET @today = DATE(UTC_TIMESTAMP() + INTERVAL 5 HOUR);
+-- Учебный bcrypt-хеш с cost 12 для известных локальных аккаунтов.
 SET @demo_hash = '$2y$12$QrqTXv/H8udpajZutpnOWOiAFCh1OkFNHc1BLylAX/VmmyI5eLFom';
 
+-- Записываем связанный набор данных целиком.
 START TRANSACTION;
 
+-- Создаём двух клиентов и администратора для проверки прав.
 INSERT INTO users (id, first_name, last_name, email, password_hash, role) VALUES
     (1, 'Alice', 'Demo', 'alice@example.test', @demo_hash, 'customer'),
     (2, 'Ben', 'Demo', 'ben@example.test', @demo_hash, 'customer'),
     (3, 'DriveGo', 'Admin', 'admin@example.test', @demo_hash, 'admin');
 
+-- Готовим марки перед заполнением таблицы машин.
 INSERT INTO brands (id, name) VALUES
     (1, 'Toyota'), (2, 'Honda'), (3, 'Hyundai'), (4, 'Kia'),
     (5, 'Tesla'), (6, 'Chevrolet'), (7, 'Ford'), (8, 'Mazda'), (9, 'Volkswagen');
 
+-- Готовим категории для фильтров и отчётов.
 INSERT INTO categories (id, name) VALUES
     (1, 'Sedan'), (2, 'SUV'), (3, 'Electric'), (4, 'Sports'),
     (5, 'Hatchback'), (6, 'Van');
 
+-- Добавляем активные машины и архивную Corolla для истории.
 INSERT INTO cars (id, brand_id, category_id, model, model_year, seats, transmission, description, daily_rate, image_path, is_active) VALUES
     (1, 1, 1, 'Camry', 2021, 5, 'automatic', 'A midsize sedan with room for five and luggage.', 50.00, '/assets/images/camry.jpg', TRUE),
     (2, 2, 1, 'Civic', 2022, 5, 'automatic', 'A compact sedan suited to everyday city driving.', 45.00, '/assets/images/civic.jpg', TRUE),
@@ -36,15 +42,18 @@ INSERT INTO cars (id, brand_id, category_id, model, model_year, seats, transmiss
     (13, 4, 3, 'EV6', 2023, 5, 'automatic', 'An electric crossover with heated front seats.', 98.00, NULL, TRUE),
     (14, 1, 1, 'Corolla', 2020, 5, 'automatic', 'An archived compact sedan for historical records.', 38.00, NULL, FALSE);
 
+-- Готовим список признаков для карточек машин.
 INSERT INTO features (id, name) VALUES
     (1, 'Air conditioning'), (2, 'Bluetooth'), (3, 'Rear camera'),
     (4, 'Cruise control'), (5, 'Parking sensors'), (6, 'Heated seats');
 
+-- Связываем машины с конкретными признаками.
 INSERT INTO car_features (car_id, feature_id) VALUES
     (1, 1), (1, 2), (1, 4), (2, 1), (2, 3), (3, 1), (3, 3), (3, 4),
     (4, 1), (4, 5), (5, 2), (5, 3), (6, 1), (6, 4), (7, 2), (8, 2),
     (9, 4), (10, 1), (11, 1), (11, 3), (12, 3), (13, 6), (14, 1);
 
+-- Даты относительно дня импорта дают свободные и занятые интервалы.
 INSERT INTO bookings (id, user_id, car_id, pickup_date, return_date, daily_rate, total, status, request_key, created_at, updated_at) VALUES
     (1, 1, 1, @today + INTERVAL 3 DAY, @today + INTERVAL 6 DAY, 50.00, 150.00, 'confirmed', 'seed-001', UTC_TIMESTAMP() - INTERVAL 2 DAY, UTC_TIMESTAMP() - INTERVAL 1 DAY),
     (2, 2, 2, @today + INTERVAL 5 DAY, @today + INTERVAL 7 DAY, 45.00, 90.00, 'pending', 'seed-002', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
@@ -54,10 +63,12 @@ INSERT INTO bookings (id, user_id, car_id, pickup_date, return_date, daily_rate,
     (6, 2, 14, @today - INTERVAL 40 DAY, @today - INTERVAL 38 DAY, 38.00, 76.00, 'completed', 'seed-006', UTC_TIMESTAMP() - INTERVAL 45 DAY, UTC_TIMESTAMP() - INTERVAL 38 DAY),
     (7, 1, 6, @today - INTERVAL 3 DAY, @today - INTERVAL 1 DAY, 80.00, 160.00, 'pending', 'seed-007', UTC_TIMESTAMP() - INTERVAL 4 DAY, UTC_TIMESTAMP() - INTERVAL 4 DAY);
 
+-- Отзывы по завершённым броням нужны для проверки средней оценки.
 INSERT INTO reviews (id, booking_id, rating, comment, created_at) VALUES
     (1, 3, 5, 'There was room for all our bags.', UTC_TIMESTAMP() - INTERVAL 10 DAY),
     (2, 4, 4, 'The rear camera was helpful in the city.', UTC_TIMESTAMP() - INTERVAL 6 DAY);
 
+-- Заполняем историю каждой брони до её текущего статуса.
 INSERT INTO booking_status_history (booking_id, actor_user_id, old_status, new_status, created_at) VALUES
     (1, 1, NULL, 'pending', UTC_TIMESTAMP() - INTERVAL 2 DAY),
     (1, 3, 'pending', 'confirmed', UTC_TIMESTAMP() - INTERVAL 1 DAY),
