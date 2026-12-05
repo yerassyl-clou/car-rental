@@ -83,7 +83,7 @@ $activePage = 'register';
 $pageScripts = ['/assets/js/site.js'];
 require dirname(__DIR__) . '/app/partials/header.php';
 ?>
-<main id="main" class="container core-page auth-page">
+<main id="main" class="container core-page auth-page" tabindex="-1">
     <h1>Create an account</h1>
     <?php if ($errors !== []): ?>
         <p class="alert" role="alert">Check the fields below and enter your password again.</p>
