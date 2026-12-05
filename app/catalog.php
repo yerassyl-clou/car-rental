@@ -52,9 +52,9 @@ function catalog_filters(array $input): array
             $errors[$key] = 'Enter a price with up to two decimal places.';
         }
     }
-    if (!isset($errors['min_price'], $errors['max_price'])
+    if (!isset($errors['min_price']) && !isset($errors['max_price'])
         && $filters['min_price'] !== '' && $filters['max_price'] !== ''
-        && (float) $filters['min_price'] > (float) $filters['max_price']) {
+        && catalog_price_is_higher($filters['min_price'], $filters['max_price'])) {
         $errors['max_price'] = 'Maximum price must be at least the minimum.';
     }
     if ($filters['pickup_date'] !== '' || $filters['return_date'] !== '') {
@@ -64,6 +64,20 @@ function catalog_filters(array $input): array
         $errors['sort'] = 'Choose a valid sort order.';
     }
     return [$filters, $errors];
+}
+
+// Сравниваем ввод как целые центы, сохраняя точность даже для длинных чисел.
+function catalog_price_is_higher(string $min, string $max): bool
+{
+    $cents = [];
+    foreach ([$min, $max] as $price) {
+        $parts = explode('.', $price, 2);
+        $cents[] = ltrim($parts[0] . str_pad($parts[1] ?? '', 2, '0'), '0');
+    }
+    if (strlen($cents[0]) !== strlen($cents[1])) {
+        return strlen($cents[0]) > strlen($cents[1]);
+    }
+    return strcmp($cents[0], $cents[1]) > 0;
 }
 
 // Пропускаем только существующее локальное фото; иначе карточка покажет заглушку.

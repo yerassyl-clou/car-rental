@@ -126,7 +126,7 @@ async function loadCatalog(params, addHistory = true) {
 function restoreCatalogForm(params) {
     for (const field of catalogForm.elements) {
         if (field.name) {
-            field.value = params.get(field.name) ?? field.defaultValue ?? '';
+            field.value = params.get(field.name) ?? '';
             if (field.name === 'sort' && !field.value) {
                 field.value = 'name_asc';
             }

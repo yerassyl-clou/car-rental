@@ -56,7 +56,7 @@
 .detail-image {
     align-self: start;
     border-radius: var(--radius);
-    min-height: 14rem;
+    width: 100%;
 }
 
 .rental-facts {
