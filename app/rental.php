@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+// Определяем текущую дату по времени Алматы.
 function rental_today(): DateTimeImmutable
 {
     return new DateTimeImmutable('today', new DateTimeZone('Asia/Almaty'));
 }
 
+// Принимаем только существующую дату в формате ГГГГ-ММ-ДД.
 function rental_date(string $value): ?DateTimeImmutable
 {
     if (preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/', $value) !== 1 || $value < '1000-01-01') {
@@ -17,6 +19,7 @@ function rental_date(string $value): ?DateTimeImmutable
     return $date !== false && $date->format('Y-m-d') === $value ? $date : null;
 }
 
+// Проверяем даты формы и возвращаем сообщения по полям.
 /** @return array<string, string> */
 function rental_date_errors(string $pickup, string $return, ?DateTimeImmutable $today = null): array
 {
@@ -42,11 +45,13 @@ function rental_date_errors(string $pickup, string $return, ?DateTimeImmutable $
     return $errors;
 }
 
+// Получаем разницу дат в ночах с учётом знака.
 function rental_nights(DateTimeImmutable $pickup, DateTimeImmutable $return): int
 {
     return (int) $pickup->diff($return)->format('%r%a');
 }
 
+// Считаем сумму в целых центах, чтобы избежать округления.
 function rental_total(string $dailyRate, int $nights): string
 {
     if (preg_match('/\A[0-9]{1,8}\.[0-9]{2}\z/', $dailyRate) !== 1 || $nights < 1 || $nights > 30) {
@@ -61,6 +66,7 @@ function rental_total(string $dailyRate, int $nights): string
     return sprintf('%d.%02d', intdiv($cents, 100), $cents % 100);
 }
 
+// Проверяем переход брони по статусу, роли, владельцу и датам.
 function can_transition_booking(
     string $currentStatus,
     string $newStatus,

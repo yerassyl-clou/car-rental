@@ -7,6 +7,7 @@ require_once __DIR__ . '/http.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/rental.php';
 
+// Даты интерфейса считаем по Алматы, ошибки отправляем в закрытый лог.
 date_default_timezone_set('Asia/Almaty');
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -21,8 +22,9 @@ if (!empty($_SERVER['PATH_INFO'])) {
 }
 
 if (PHP_SAPI !== 'cli') {
+    // Идентификатор передаём только в cookie. Под HTTPS включаем Secure.
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    session_start([
+    $sessionStarted = session_start([
         'name' => 'drivego_session',
         'use_strict_mode' => true,
         'use_only_cookies' => true,
@@ -31,4 +33,7 @@ if (PHP_SAPI !== 'cli') {
         'cookie_samesite' => 'Lax',
         'cookie_path' => '/',
     ]);
+    if (!$sessionStarted) {
+        throw new RuntimeException('Could not start the session.');
+    }
 }
