@@ -372,6 +372,9 @@ button,a,input,select {
   line-height: 1.15;
   margin-top: 0;
 }
+.info-page > p {
+  max-width: 65ch;
+}
 .auth-page {
   max-width: 520px;
 }
@@ -478,6 +481,7 @@ button,a,input,select {
   .steps-section {
     padding: 60px 0;
   }
+  /* На телефоне переносим группы ссылок под логотип. */
   .footer-inner {
     flex-direction: column;
   }
