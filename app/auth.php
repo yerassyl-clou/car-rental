@@ -60,6 +60,43 @@ function require_role(string $role, bool $json): array
     abort_page(403, 'Your account cannot access this resource.');
 }
 
+// Создаём клиента. MySQL проверяет уникальность даже при двух одновременных запросах.
+function register_customer(string $firstName, string $lastName, string $email, string $password): ?int
+{
+    $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+
+    // Явно задаём роль клиента, а значения формы передаём отдельно от SQL.
+    $statement = db()->prepare(
+        "INSERT INTO users (first_name, last_name, email, password_hash, role)
+         VALUES (:first_name, :last_name, :email, :password_hash, 'customer')"
+    );
+    try {
+        $statement->execute([
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => strtolower($email),
+            'password_hash' => $hash,
+        ]);
+    } catch (PDOException $error) {
+        if (($error->errorInfo[1] ?? null) === 1062) {
+            return null;
+        }
+        throw $error;
+    }
+
+    return (int) db()->lastInsertId();
+}
+
+// После входа или регистрации создаём новый ID и очищаем гостевые данные сессии.
+function start_user_session(int $userId): void
+{
+    if (!session_regenerate_id(true)) {
+        throw new RuntimeException('Could not renew the session.');
+    }
+
+    $_SESSION = ['user_id' => $userId];
+}
+
 function sign_in(string $email, string $password): bool
 {
     // Постоянная нагрузка проверки пароля для неизвестного адреса.
@@ -72,8 +109,7 @@ function sign_in(string $email, string $password): bool
         return false;
     }
 
-    session_regenerate_id(true);
-    $_SESSION = ['user_id' => (int) $user['id']];
+    start_user_session((int) $user['id']);
     return true;
 }
 

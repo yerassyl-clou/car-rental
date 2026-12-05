@@ -363,6 +363,40 @@ button,a,input,select {
   border: 1px solid var(--line);
   background: var(--soft);
 }
+/* Для основных страниц сохраняем общие поля и кнопки, ограничиваем ширину текста. */
+.core-page {
+  padding-block: clamp(28px, 6vw, 64px);
+  line-height: 1.55;
+}
+.core-page h1 {
+  line-height: 1.15;
+  margin-top: 0;
+}
+.auth-page {
+  max-width: 520px;
+}
+.auth-form {
+  padding: clamp(16px, 4vw, 28px);
+  overflow: visible;
+  display: grid;
+  gap: 18px;
+}
+.auth-form .button {
+  justify-self: start;
+}
+.auth-form [aria-invalid="true"] {
+  border-color: #9b2929;
+}
+.field-help,.field-error {
+  margin: 0;
+  font-size: .875rem;
+}
+.field-help {
+  color: var(--muted);
+}
+.field-error {
+  color: #9b2929;
+}
 .table {
   width: 100%;
   border-collapse: collapse;
