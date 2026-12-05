@@ -1,13 +1,25 @@
 <?php
 require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/app/catalog.php';
 require_method(['GET', 'HEAD']);
 $pageTitle = 'Home';
 $activePage = 'home';
 $cars = [];
 $categories = [];
 $fleetUnavailable = false;
+$today = rental_today()->format('Y-m-d');
 try {
-    $cars = db()->query('SELECT cars.id, cars.model, cars.daily_rate, cars.image_path, brands.name AS brand_name, categories.name AS category_name FROM cars JOIN brands ON brands.id = cars.brand_id JOIN categories ON categories.id = cars.category_id WHERE cars.is_active = 1 ORDER BY cars.id LIMIT 3')->fetchAll();
+    // Выбираем три активные машины и названия для карточек главной.
+    $cars = db()->query('
+        SELECT cars.id, cars.model, cars.daily_rate, cars.image_path,
+               brands.name AS brand_name, categories.name AS category_name
+        FROM cars
+        JOIN brands ON brands.id = cars.brand_id
+        JOIN categories ON categories.id = cars.category_id
+        WHERE cars.is_active = 1
+        ORDER BY cars.id
+        LIMIT 3')->fetchAll();
+    // Справочник заполняет список категорий в GET-форме.
     $categories = db()->query('SELECT id, name FROM categories ORDER BY name')->fetchAll();
 } catch (Throwable $e) {
     $fleetUnavailable = true;
@@ -37,11 +49,11 @@ require dirname(__DIR__) . '/app/partials/header.php';
     <form class="search-form" action="/cars.php" method="get">
       <div class="form-field">
 <label for="pickup">Pickup date</label>
-<input class="input" type="date" id="pickup" name="pickup_date">
+<input class="input" type="date" id="pickup" name="pickup_date" min="<?= h($today) ?>">
 </div>
       <div class="form-field">
 <label for="return">Return date</label>
-<input class="input" type="date" id="return" name="return_date">
+<input class="input" type="date" id="return" name="return_date" min="<?= h($today) ?>">
 </div>
       <div class="form-field">
 <label for="category">Category <span>(optional)</span>
@@ -60,7 +72,6 @@ require dirname(__DIR__) . '/app/partials/header.php';
       <button class="button button--primary" type="submit">Find a car <span aria-hidden="true">→</span>
 </button>
     </form>
-    <p class="form-note">Catalog search and booking are in development.</p>
   </section>
   <section class="fleet-section container" aria-labelledby="fleet-title">
     <div class="section-heading">
@@ -82,13 +93,13 @@ require dirname(__DIR__) . '/app/partials/header.php';
 
 <?php foreach ($cars as $car):
       $name = $car['brand_name'] . ' ' . $car['model'];
-      $image = $car['image_path'] ?? '';
-      $safeImage = is_string($image) && preg_match('#^/assets/images/(?:cars/)?[a-zA-Z0-9._-]+$#', $image) && is_file(__DIR__ . $image);
+      // Для отсутствующего локального фото показываем текстовую заглушку.
+      $image = catalog_image($car['image_path']);
     ?>
 <article class="fleet-card">
 <div class="car-image">
 
-<?php if ($safeImage): ?>
+<?php if ($image !== null): ?>
 <img src="<?= h($image) ?>" alt="<?= h($name) ?>">
 
 <?php else: ?>
@@ -138,7 +149,7 @@ require dirname(__DIR__) . '/app/partials/header.php';
 <article>
 <span>03</span>
 <h3>Confirm your booking</h3>
-<p>Complete your reservation when booking is available.</p>
+<p>Reserve your car and save your booking reference.</p>
 </article>
 </div>
 </div>

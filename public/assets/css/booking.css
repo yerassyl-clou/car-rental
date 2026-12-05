@@ -1,0 +1,36 @@
+.booking-form, .booking-receipt {
+    max-width: 42rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+}
+
+.booking-form .form-field {
+    margin-bottom: 1rem;
+}
+
+.booking-form .input {
+    width: 100%;
+    min-width: 0;
+}
+
+.booking-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+#booking-status {
+    color: #9c2424;
+}
+
+#booking-status:empty, #quote-status:empty {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .booking-actions .button {
+        width: 100%;
+    }
+}
