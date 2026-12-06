@@ -8,7 +8,7 @@ git diff --check
 sh tests/smoke.sh http://localhost:8080
 ```
 
-Запустите smoke на base перед реализацией. Скрипт проверяет явные 501 foundation. После реализации прогоняйте тесты своего модуля. При интеграции Yerassyl заменяет проверки 501 проверками фактических endpoint responses. Для локальных DB fixture counts используйте следующий запрос:
+Запускайте smoke сразу после импорта schema и seed. Скрипт проверяет общие страницы, сессию и права, ответы каталога, доступности и отчётов, а также отказ гостю и запросу бронирования без CSRF. Затем прогоняйте тесты модулей из `tests/core/`, `tests/catalog/` и `tests/admin-profile/` на отдельных тестовых схемах или после нового импорта. Для локальных DB fixture counts используйте следующий запрос:
 
 ```sql
 SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE();
