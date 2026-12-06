@@ -137,7 +137,7 @@ def check_catalog(guest):
         assert request(guest, "/api/cars.php?" + query, 200)[0]["total"] == expected
 
     details, _ = request(guest, f"/car-details.php?id=1&pickup_date={day(6)}&return_date={day(7)}", 200)
-    for name in ("Toyota Camry", "Air conditioning", "Bluetooth", "Cruise control", "/assets/images/camry.jpg"):
+    for name in ("Toyota Camry", "Air conditioning", "Bluetooth", "Cruise control", "/assets/images/toyota-camry.webp"):
         assert name in details
     assert f"/booking.php?car_id=1&amp;pickup_date={day(6)}&amp;return_date={day(7)}" in details
     assert "Image unavailable" in request(guest, "/car-details.php?id=10", 200)[0]
