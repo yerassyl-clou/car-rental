@@ -70,11 +70,13 @@
 | E9.1 | Полный PHP/HTML/CSS/JS | Нет PHP | Partial | Y/D/S, public/app | T30, clean clone | PASS |
 | E9.2 | Schema + seed или migrations | Отсутствовали | Foundation | Y, database | T02, fresh import | PASS |
 | E9.3 | Assets/libs | Logo/внешние фото | Foundation локальные, module assets planned | Y/D, ASSETS | T01/T28 | PASS |
-| E9.4 | Deployment и доступная DB-среда | Не проверено | Planned | Y, после интеграции | T30, HTTPS, сайт и доступ владельца к DB | NOT RUN |
+| E9.4 | Deployment и доступная DB-среда | Не проверено | Alwaysdata, PHP и MariaDB | Y, production | T30, HTTPS, обе роли, MariaDB через SSH и инструкция показа | PASS · [Приёмка](PRODUCTION_REVIEW.md) |
 | E9.5 | Setup и аккаунты | Client-only | Foundation | Y, README | T02/T03/T06 | PASS |
 | E9.6 | История вклада | Git Midterm | Foundation история, feature PR planned | Y/D/S, Git workflow | T30, коммиты каждого | PASS |
 
 Midterm дополнительно: first/last/email/password/confirm и уникальность — T13/T14; login→Home/nav — T03/T01; profile/edit/history — T23; подтверждение T20; 6–8 автомобилей T02/T17; admin content T24; минимум пять validation errors T14; desktop/tablet/mobile и общий footer T28.
+
+Инженерная оценка после проверки Alwaysdata — **67/67**. Устная часть проверяется на защите. [Отчёт](PRODUCTION_REVIEW.md)
 
 ## Дополнительные критерии команды
 

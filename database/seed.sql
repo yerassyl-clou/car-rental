@@ -27,20 +27,20 @@ INSERT INTO categories (id, name) VALUES
 
 -- Добавляем активные машины и архивную Corolla для истории.
 INSERT INTO cars (id, brand_id, category_id, model, model_year, seats, transmission, description, daily_rate, image_path, is_active) VALUES
-    (1, 1, 1, 'Camry', 2021, 5, 'automatic', 'A midsize sedan with room for five and luggage.', 50.00, '/assets/images/camry.jpg', TRUE),
-    (2, 2, 1, 'Civic', 2022, 5, 'automatic', 'A compact sedan suited to everyday city driving.', 45.00, '/assets/images/civic.jpg', TRUE),
-    (3, 3, 2, 'Tucson', 2022, 5, 'automatic', 'A crossover with flexible rear seating and cargo space.', 75.00, '/assets/images/tucson.jpg', TRUE),
-    (4, 4, 2, 'Sportage', 2023, 5, 'automatic', 'A family crossover with parking sensors.', 72.00, NULL, TRUE),
-    (5, 5, 3, 'Model 3', 2023, 5, 'automatic', 'An electric sedan with Bluetooth and a rear camera.', 95.00, NULL, TRUE),
-    (6, 1, 2, 'RAV4', 2022, 5, 'automatic', 'A crossover for trips with passengers and luggage.', 80.00, NULL, TRUE),
-    (7, 6, 4, 'Camaro', 2021, 4, 'automatic', 'A sports coupe with two doors and four seats.', 112.00, NULL, TRUE),
-    (8, 7, 4, 'Mustang', 2023, 4, 'automatic', 'A four-seat sports coupe.', 120.00, NULL, TRUE),
-    (9, 8, 2, 'CX-5', 2022, 5, 'automatic', 'A compact crossover with cruise control.', 69.50, NULL, TRUE),
-    (10, 9, 5, 'Golf', 2021, 5, 'manual', 'A practical manual hatchback for the city.', 40.00, NULL, TRUE),
-    (11, 2, 2, 'CR-V', 2023, 5, 'automatic', 'A crossover with a rear camera and air conditioning.', 77.50, NULL, TRUE),
-    (12, 3, 1, 'Elantra', 2022, 5, 'automatic', 'A compact sedan with a rear camera.', 43.00, NULL, TRUE),
-    (13, 4, 3, 'EV6', 2023, 5, 'automatic', 'An electric crossover with heated front seats.', 98.00, NULL, TRUE),
-    (14, 1, 1, 'Corolla', 2020, 5, 'automatic', 'An archived compact sedan for historical records.', 38.00, NULL, FALSE);
+    (1, 1, 1, 'Camry', 2021, 5, 'automatic', 'A midsize sedan with room for five and luggage.', 50.00, '/assets/images/toyota-camry.webp', TRUE),
+    (2, 2, 1, 'Civic', 2022, 5, 'automatic', 'A compact sedan suited to everyday city driving.', 45.00, '/assets/images/honda-civic.webp', TRUE),
+    (3, 3, 2, 'Tucson', 2022, 5, 'automatic', 'A crossover with flexible rear seating and cargo space.', 75.00, '/assets/images/hyundai-tucson.webp', TRUE),
+    (4, 4, 2, 'Sportage', 2023, 5, 'automatic', 'A family crossover with parking sensors.', 72.00, '/assets/images/kia-sportage.webp', TRUE),
+    (5, 5, 3, 'Model 3', 2023, 5, 'automatic', 'An electric sedan with Bluetooth and a rear camera.', 95.00, '/assets/images/tesla-model-3.webp', TRUE),
+    (6, 1, 2, 'RAV4', 2022, 5, 'automatic', 'A crossover for trips with passengers and luggage.', 80.00, '/assets/images/toyota-rav4.webp', TRUE),
+    (7, 6, 4, 'Camaro', 2021, 4, 'automatic', 'A sports coupe with two doors and four seats.', 112.00, '/assets/images/chevrolet-camaro.webp', TRUE),
+    (8, 7, 4, 'Mustang', 2023, 4, 'automatic', 'A four-seat sports coupe.', 120.00, '/assets/images/ford-mustang.webp', TRUE),
+    (9, 8, 2, 'CX-5', 2022, 5, 'automatic', 'A compact crossover with cruise control.', 69.50, '/assets/images/mazda-cx-5.webp', TRUE),
+    (10, 9, 5, 'Golf', 2021, 5, 'manual', 'A practical manual hatchback for the city.', 40.00, '/assets/images/volkswagen-golf.webp', TRUE),
+    (11, 2, 2, 'CR-V', 2023, 5, 'automatic', 'A crossover with a rear camera and air conditioning.', 77.50, '/assets/images/honda-cr-v.webp', TRUE),
+    (12, 3, 1, 'Elantra', 2022, 5, 'automatic', 'A compact sedan with a rear camera.', 43.00, '/assets/images/hyundai-elantra.webp', TRUE),
+    (13, 4, 3, 'EV6', 2023, 5, 'automatic', 'An electric crossover with heated front seats.', 98.00, '/assets/images/kia-ev6.webp', TRUE),
+    (14, 1, 1, 'Corolla', 2020, 5, 'automatic', 'An archived compact sedan for historical records.', 38.00, '/assets/images/toyota-corolla.webp', FALSE);
 
 -- Готовим список признаков для карточек машин.
 INSERT INTO features (id, name) VALUES

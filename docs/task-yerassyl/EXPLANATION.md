@@ -9,7 +9,8 @@
 | `app/bootstrap.php`, `app/database.php` | Bootstrap запускает настройки и сессию. `db()` открывает PDO-соединение с MySQL. |
 | `app/http.php` | `require_method()` проверяет метод. `csrf_token()` и `require_csrf()` связывают запрос с сессией. `h()` экранирует HTML. `handle_application_error()` возвращает общий ответ 500 и пишет в лог. |
 | `app/partials/header.php`, `footer.php` | Общая навигация, шапка и подвал. В шапке есть POST-форма выхода. |
-| `public/about.php`, `public/contact.php`, `public/assets/css/style.css`, `public/assets/js/site.js` | Страницы о проекте и контактах, общие стили и подсказки формы регистрации. |
+| `public/about.php`, `public/contact.php`, `public/assets/css/info.css` | Описание проекта, шаги бронирования, частые вопросы и ссылка для обратной связи в GitHub Issues. |
+| `public/assets/css/style.css`, `public/assets/js/site.js` | Общие стили и подсказки формы регистрации. |
 | `database/schema.sql`, `database/seed.sql` | Схема с ограничениями и учебные записи, в том числе аккаунты для входа. |
 
 ## Регистрация, вход и выход
@@ -26,6 +27,7 @@
 - **Сессия и роли.** Cookie `drivego_session` хранит ID, а данные лежат на сервере. Cookie имеет HttpOnly и SameSite=Lax, при HTTPS добавляется Secure. `current_user()` читает роль из MySQL по `user_id`, `require_login()` проверяет вход, а `require_admin()` и `require_customer()` сверяют роль. Клиент получает 403 при открытии Admin.
 - **Пароли.** `password_hash($password, PASSWORD_BCRYPT, ['cost' => 12])` создаёт хеш со случайной солью. Соль даёт разные хеши для одинаковых паролей. Cost 12 задаёт вычислительную нагрузку bcrypt. `password_verify()` берёт параметры из сохранённого хеша и проверяет пароль. При входе отклоняем длину больше 72 байт, чтобы bcrypt не игнорировал остаток.
 - **Без JS.** Формы отправляются обычным POST. PHP проверяет данные и открывает страницу ошибки или делает редирект. `site.js` добавляет подсказки по имени, длине пароля в UTF-8 и совпадению полей до отправки.
+- **Общий подвал.** `body` задаёт вертикальный Flexbox и минимальную высоту окна. `main` заполняет свободное место на короткой странице. Длинная страница прокручивается до подвала.
 
 ## Что показать на защите
 
