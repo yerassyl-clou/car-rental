@@ -18,31 +18,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = post_text('action');
     $name = post_text('name');
 
-    if ($action === 'create') {
-        $newName = $name;
-        $errors = validate_category_name($name);
-        if ($errors === []) {
-            create_category($name);
-            set_flash('Category "' . $name . '" was created.');
-            redirect('/admin/categories.php');
-        }
-        http_response_code(422);
-    } elseif ($action === 'update') {
-        $id = request_id($_POST['id'] ?? null);
-        if ($id === null) {
-            abort_page(404, 'Category not found.');
-        }
-        $errors = validate_category_name($name, $id);
-        if ($errors === []) {
-            if (!update_category($id, $name)) {
+    if ($action === 'create' || $action === 'update') {
+        $id = null;
+        if ($action === 'update') {
+            $id = request_id($_POST['id'] ?? null);
+            if ($id === null) {
                 abort_page(404, 'Category not found.');
             }
-            set_flash('Category was renamed to "' . $name . '".');
-            redirect('/admin/categories.php');
+        }
+        $errors = validate_category_name($name);
+        if ($errors === []) {
+            try {
+                if ($id === null) {
+                    create_category($name);
+                    set_flash('Category "' . $name . '" was created.');
+                } else {
+                    if (!update_category($id, $name)) {
+                        abort_page(404, 'Category not found.');
+                    }
+                    set_flash('Category was renamed to "' . $name . '".');
+                }
+                redirect('/admin/categories.php');
+            } catch (PDOException $error) {
+                // UNIQUE обрабатывает и одновременные записи одного имени.
+                if ((int) ($error->errorInfo[1] ?? 0) !== 1062) {
+                    throw $error;
+                }
+                $errors['name'] = 'A category with this name already exists.';
+            }
         }
         http_response_code(422);
-        $conflict = 'Category #' . $id . ' was not renamed: ' . $errors['name'];
-        $errors = [];
+        if ($id === null) {
+            $newName = $name;
+        } else {
+            $conflict = 'Category #' . $id . ' was not renamed: ' . $errors['name'];
+            $errors = [];
+        }
     } elseif ($action === 'delete') {
         $id = request_id($_POST['id'] ?? null);
         $result = $id === null ? 'not_found' : delete_category($id);

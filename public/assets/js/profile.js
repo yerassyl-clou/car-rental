@@ -11,13 +11,14 @@ function confirmBeforeSubmit(event) {
 
 // Показываем текст ошибки под полем. Текст вставляем через textContent, а не innerHTML.
 function showFieldError(input, message) {
-    const errorId = input.id + '-client-error';
+    const errorId = input.id + '-error';
     let errorElement = document.getElementById(errorId);
     if (message === '') {
         if (errorElement) {
             errorElement.remove();
         }
         input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
         return;
     }
     if (!errorElement) {
@@ -28,6 +29,7 @@ function showFieldError(input, message) {
     }
     errorElement.textContent = message;
     input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', errorId);
 }
 
 // Проверяем форму профиля до отправки: имена 1–60 символов и формат email.
@@ -41,7 +43,7 @@ function validateProfileForm(event) {
     const nameFields = [firstName, lastName];
     for (const field of nameFields) {
         const value = field.value.trim();
-        if (value === '' || value.length > 60) {
+        if (value === '' || Array.from(value).length > 60 || /\p{Cc}/u.test(value)) {
             showFieldError(field, 'Enter 1 to 60 characters.');
             valid = false;
         } else {

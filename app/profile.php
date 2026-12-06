@@ -20,19 +20,28 @@ function take_flash(): ?string
 }
 
 // Читаем строковое поле из $_POST. Массивы и отсутствующие поля превращаем в пустую строку.
-function post_text(string $name): string
+function post_text(string $name, string $trimCharacters = " \t\n\r\v\0"): string
 {
     $value = $_POST[$name] ?? '';
-    return is_string($value) ? trim($value) : '';
+    return is_string($value) ? trim($value, $trimCharacters) : '';
 }
 
 // Возвращаем HTML с текстом ошибки под полем формы (или пустую строку, если ошибки нет).
-function field_error(array $errors, string $field): string
+function field_error(array $errors, string $field, ?string $inputId = null): string
 {
     if (!isset($errors[$field])) {
         return '';
     }
-    return '<p class="field-error" id="' . h($field) . '-error">' . h($errors[$field]) . '</p>';
+    return '<p class="field-error" id="' . h($inputId ?? $field) . '-error">' . h($errors[$field]) . '</p>';
+}
+
+// Связываем поле с текстом ошибки, если он присутствует в разметке.
+function field_error_attributes(array $errors, string $field, ?string $inputId = null): string
+{
+    if (!isset($errors[$field])) {
+        return '';
+    }
+    return ' aria-invalid="true" aria-describedby="' . h($inputId ?? $field) . '-error"';
 }
 
 // Проверяем имя, фамилию и email из формы профиля. Возвращаем массив ошибок по полям.
@@ -40,10 +49,10 @@ function validate_profile(string $firstName, string $lastName, string $email): a
 {
     $errors = [];
 
-    if ($firstName === '' || mb_strlen($firstName) > 60) {
+    if (preg_match('/\A[^\p{Cc}]{1,60}\z/u', $firstName) !== 1 || preg_match('/\S/u', $firstName) !== 1) {
         $errors['first_name'] = 'Enter a first name of 1 to 60 characters.';
     }
-    if ($lastName === '' || mb_strlen($lastName) > 60) {
+    if (preg_match('/\A[^\p{Cc}]{1,60}\z/u', $lastName) !== 1 || preg_match('/\S/u', $lastName) !== 1) {
         $errors['last_name'] = 'Enter a last name of 1 to 60 characters.';
     }
     if (strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
@@ -62,18 +71,6 @@ function update_profile(int $userId, string $firstName, string $lastName, string
         return $errors;
     }
 
-    // Проверяем, что такой email не занят другим пользователем.
-    $statement = db()->prepare('
-        SELECT id
-        FROM users
-        WHERE email = :email
-          AND id <> :id
-    ');
-    $statement->execute(['email' => $email, 'id' => $userId]);
-    if ($statement->fetch() !== false) {
-        return ['email' => 'This email is already used by another account.'];
-    }
-
     // UPDATE только своей строки: WHERE id = id из сессии.
     $statement = db()->prepare('
         UPDATE users
@@ -82,12 +79,20 @@ function update_profile(int $userId, string $firstName, string $lastName, string
             email = :email
         WHERE id = :id
     ');
-    $statement->execute([
-        'first_name' => $firstName,
-        'last_name' => $lastName,
-        'email' => $email,
-        'id' => $userId,
-    ]);
+    try {
+        $statement->execute([
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => $email,
+            'id' => $userId,
+        ]);
+    } catch (PDOException $error) {
+        // UNIQUE в MySQL учитывает и одновременные попытки занять один email.
+        if ((int) ($error->errorInfo[1] ?? 0) === 1062) {
+            return ['email' => 'This email is already used by another account.'];
+        }
+        throw $error;
+    }
 
     return [];
 }
@@ -238,7 +243,7 @@ function validate_review(string $rating, string $comment): array
     if ($ratingNumber === false) {
         $errors['rating'] = 'Choose a rating from 1 to 5.';
     }
-    if ($comment === '' || mb_strlen($comment) > 1000) {
+    if ($comment === '' || !mb_check_encoding($comment, 'UTF-8') || mb_strlen($comment) > 1000) {
         $errors['comment'] = 'Write a comment of 1 to 1000 characters.';
     }
 
