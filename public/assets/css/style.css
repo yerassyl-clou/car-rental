@@ -17,6 +17,13 @@
 }
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+/* Основной блок заполняет свободную высоту. Длинная страница прокручивается как обычно. */
+body > main {
+  flex: 1 0 auto;
 }
 img {
   display: block;
@@ -371,9 +378,6 @@ button,a,input,select {
 .core-page h1 {
   line-height: 1.15;
   margin-top: 0;
-}
-.info-page > p {
-  max-width: 65ch;
 }
 .auth-page {
   max-width: 520px;

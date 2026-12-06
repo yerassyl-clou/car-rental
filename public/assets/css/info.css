@@ -1,0 +1,90 @@
+.info-page {
+  max-width: 1080px;
+}
+.info-intro h1 {
+  margin-bottom: 16px;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  letter-spacing: -.05em;
+}
+.info-page p,
+.info-page dd {
+  color: var(--muted);
+}
+.info-intro p {
+  max-width: 58ch;
+  margin: 0;
+  font-size: 1.125rem;
+}
+.info-page .button {
+  margin-top: 24px;
+}
+.info-section {
+  margin-top: clamp(32px, 5vw, 56px);
+  padding-top: clamp(24px, 4vw, 40px);
+  border-top: 1px solid var(--line);
+}
+.info-section h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.info-section p {
+  margin: 0;
+}
+.info-section a:not(.button) {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+.info-steps,
+.info-columns {
+  display: grid;
+  gap: clamp(24px, 4vw, 48px);
+}
+.info-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0 0;
+  padding-left: 22px;
+}
+.info-steps li::marker {
+  color: var(--blue);
+  font-weight: 700;
+}
+.info-steps h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+.info-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.contact-columns {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+}
+.contact-feedback {
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+.rental-faq {
+  margin: 20px 0;
+}
+.rental-faq dt {
+  font-weight: 700;
+}
+.rental-faq dd {
+  margin: 4px 0 0;
+}
+.rental-faq dd + dt {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* На узком экране шаги и разделы идут в порядке чтения. */
+@media (max-width: 680px) {
+  .info-steps,
+  .info-columns {
+    grid-template-columns: 1fr;
+  }
+}
