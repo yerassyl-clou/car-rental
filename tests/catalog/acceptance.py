@@ -137,10 +137,17 @@ def check_catalog(guest):
         assert request(guest, "/api/cars.php?" + query, 200)[0]["total"] == expected
 
     details, _ = request(guest, f"/car-details.php?id=1&pickup_date={day(6)}&return_date={day(7)}", 200)
-    for name in ("Toyota Camry", "Air conditioning", "Bluetooth", "Cruise control", "/assets/images/camry.jpg"):
+    for name in ("Toyota Camry", "Air conditioning", "Bluetooth", "Cruise control", "/assets/images/toyota-camry.webp"):
         assert name in details
     assert f"/booking.php?car_id=1&amp;pickup_date={day(6)}&amp;return_date={day(7)}" in details
-    assert "Image unavailable" in request(guest, "/car-details.php?id=10", 200)[0]
+    assert "/assets/images/volkswagen-golf.webp" in request(guest, "/car-details.php?id=10", 200)[0]
+
+    # В изолированной seed-БД временно задаём отсутствующий файл и возвращаем путь.
+    sql("UPDATE cars SET image_path = '/assets/images/missing-fixture.webp', updated_at = updated_at WHERE id = 10")
+    try:
+        assert "Image unavailable" in request(guest, "/car-details.php?id=10", 200)[0]
+    finally:
+        sql("UPDATE cars SET image_path = '/assets/images/volkswagen-golf.webp', updated_at = updated_at WHERE id = 10")
     request(guest, "/car-details.php?id=14", 404)
     request(guest, "/car-details.php?id[]=1", 400)
     print("PASS T17, Q01/Q02/Q05: 13 cars, pages [9,4]/[3], filters, HTML parity and details")
