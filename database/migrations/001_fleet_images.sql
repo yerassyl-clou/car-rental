@@ -24,7 +24,8 @@ JOIN (
     AND fleet.brand = brands.name
     AND fleet.model = cars.model
     AND fleet.model_year = cars.model_year
-SET cars.image_path = fleet.new_path
+-- Явно сохраняем updated_at, чтобы MySQL и MariaDB не меняли его автоматически.
+SET cars.image_path = fleet.new_path, cars.updated_at = cars.updated_at
 -- Сравнение <=> учитывает NULL и сохраняет пути, заданные администратором.
 WHERE cars.image_path <=> fleet.old_path;
 
