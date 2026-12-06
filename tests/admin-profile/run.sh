@@ -54,6 +54,44 @@ sql_is() {
     passed=$((passed + 1))
 }
 
+# Проверяем все строки Q08 по известным значениям seed, включая границу месяца.
+check_revenue() {
+    php -r '
+        [$file, $format, $firstSuvMonth, $secondSuvMonth, $sedanMonth] = array_slice($argv, 1);
+        $expected = [
+            ["Sedan", $sedanMonth, 1, "76.00"],
+            ["SUV", $firstSuvMonth, 1, "225.00"],
+            ["SUV", $secondSuvMonth, 1, "150.00"],
+        ];
+        if ($firstSuvMonth === $secondSuvMonth) {
+            $expected = [$expected[0], ["SUV", $firstSuvMonth, 2, "375.00"]];
+        }
+        $contents = file_get_contents($file);
+        if ($format === "json") {
+            $data = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
+            $actual = array_map(
+                fn(array $row): array => [$row["category"], $row["month"], $row["booking_count"], $row["total"]],
+                $data["data"]["revenue"]
+            );
+        } else {
+            preg_match("~<tbody id=\"revenue-body\"[^>]*>(.*?)</tbody>~s", $contents, $table);
+            preg_match_all("~<td>([^<]*)</td>~", $table[1] ?? "", $cells);
+            $actual = [];
+            foreach (array_chunk($cells[1], 4) as $row) {
+                [$category, $month, $count, $total] = $row;
+                $actual[] = [$category, $month, (int) $count, $total];
+            }
+        }
+        sort($expected);
+        sort($actual);
+        if ($actual !== $expected) {
+            fwrite(STDERR, "FAIL: Q08 ($format) returned " . json_encode($actual) . "\n");
+            exit(1);
+        }
+    ' "$body" "$1" "$first_suv_month" "$second_suv_month" "$sedan_month"
+    passed=$((passed + 1))
+}
+
 # CSRF-токен из последней загруженной HTML-страницы.
 token() {
     sed -n 's/^.*name="csrf_token" value="\([^"]*\)".*$/\1/p' "$body" | head -1
@@ -112,15 +150,16 @@ passed=$((passed + 3))
 
 check 200 -b "$scratch/admin" "$base/api/admin/reports.php?from=$from&to=$to"
 contains '"popular":[{"car_id":3,"brand":"Hyundai","model":"Tucson","booking_count":2},{"car_id":1,"brand":"Toyota","model":"Camry","booking_count":1},{"car_id":14,"brand":"Toyota","model":"Corolla","booking_count":1}]'
-contains '"category":"SUV"'
-contains '"total":"375.00"'
-contains '"total":"76.00"'
+first_suv_month=$($DB_CMD -N -e "SELECT LEFT(return_date, 7) FROM bookings WHERE id = 3")
+second_suv_month=$($DB_CMD -N -e "SELECT LEFT(return_date, 7) FROM bookings WHERE id = 4")
+sedan_month=$($DB_CMD -N -e "SELECT LEFT(return_date, 7) FROM bookings WHERE id = 6")
+check_revenue json
 contains '"ratings":[{"car_id":3,"brand":"Hyundai","model":"Tucson","review_count":2,"average_rating":"4.50"}]'
 contains '"max_bookings":[{"category_id":2,"category":"SUV","max_total":"225.00"},{"category_id":1,"category":"Sedan","max_total":"76.00"}]'
 
 check 200 -b "$scratch/admin" "$base/admin/index.php?from=$from&to=$to"
 contains '<td>4.50</td>'
-contains '<td>375.00</td>'
+check_revenue html
 contains '<td>225.00</td>'
 
 check 200 -b "$scratch/admin" "$base/api/admin/reports.php?from=2000-01-01&to=2000-02-01"
@@ -130,6 +169,8 @@ contains 'No data for this period.'
 check 422 -b "$scratch/admin" "$base/api/admin/reports.php?from=2026-02-01&to=2026-01-01"
 contains '"code":"validation_error"'
 check 422 -b "$scratch/admin" "$base/api/admin/reports.php?from=2026-01-01"
+check 422 -b "$scratch/admin" "$base/api/admin/reports.php?from%5B%5D="
+check 422 -b "$scratch/admin" "$base/admin/index.php?to%5B%5D="
 check 422 -b "$scratch/admin" "$base/admin/index.php?from=bad&to=2026-01-01"
 contains 'Enter a start date'
 check 200 -b "$scratch/admin" "$base/api/admin/reports.php"

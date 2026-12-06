@@ -106,12 +106,12 @@ async function checkWithScript(page) {
     const response = await fetch('/api/cars.php');
     return { status: response.status, body: await response.json() };
   });
-  assert.equal(result.status, 501);
-  assert.equal(result.body.ok, false);
-  assert.equal(result.body.data, null);
-  assert.equal(result.body.error.code, 'not_implemented');
-  assert.deepEqual(result.body.error.fields, {});
-  console.log('PASS JS validation and foundation JSON response via Fetch');
+  assert.equal(result.status, 200);
+  assert.equal(result.body.ok, true);
+  assert.equal(result.body.error, null);
+  assert.equal(result.body.data.total, 13);
+  assert(result.body.data.items.length > 0);
+  console.log('PASS JS validation and live catalog response via Fetch');
 }
 
 async function runChecks() {
