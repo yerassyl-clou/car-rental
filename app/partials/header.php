@@ -1,10 +1,11 @@
 <?php
+// Строим меню по текущим данным пользователя, которые возвращает БД.
 $user = current_user();
 $pageTitle = $pageTitle ?? 'DriveGo';
 $activePage = $activePage ?? '';
 $pageStyles = $pageStyles ?? [];
 $pageScripts = $pageScripts ?? [];
-// Module assets must be local files under the public assets directory.
+// Подключаем только локальные файлы из /assets без перехода в другой каталог.
 $isLocalAsset = static fn ($path): bool => is_string($path)
     && preg_match('#^/assets/[a-zA-Z0-9_./-]+$#', $path) === 1
     && !str_contains($path, '..');
@@ -37,8 +38,14 @@ $isLocalAsset = static fn ($path): bool => is_string($path)
       <?php if ($user): ?>
         <a href="/profile.php" <?= $activePage === 'profile' ? 'aria-current="page"' : '' ?>>Profile</a>
         <?php if ($user['role'] === 'admin'): ?><a href="/admin/index.php" <?= $activePage === 'admin' ? 'aria-current="page"' : '' ?>>Admin</a><?php endif; ?>
-        <form action="/logout.php" method="post"><input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>"><button class="nav-button" type="submit">Log out</button></form>
-      <?php else: ?><a class="nav-login" href="/login.php" <?= $activePage === 'login' ? 'aria-current="page"' : '' ?>>Log in <span aria-hidden="true">↗</span></a><?php endif; ?>
+        <?php // Выход отправляется обычной POST-формой с токеном сессии. ?>
+        <form action="/logout.php" method="post">
+          <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+          <button class="nav-button" type="submit">Log out</button>
+        </form>
+      <?php else: ?>
+        <a class="nav-login" href="/login.php" <?= $activePage === 'login' ? 'aria-current="page"' : '' ?>>Log in <span aria-hidden="true">↗</span></a>
+      <?php endif; ?>
     </nav>
   </div>
 </header>

@@ -1,5 +1,7 @@
 # Документация DriveGo
 
+[Результаты локальной интеграционной проверки](INTEGRATION_REVIEW.md) включают статусы Endterm, сквозную аренду и проверки конкурентности.
+
 1. [Endterm checklist](ENDTERM_CHECKLIST.md) — официальный объём, аудит Midterm, тест и показ каждого требования.
 2. [Обязательные правила кода](CODING_STANDARDS.md) и [руководство по защите](DEFENSE_GUIDE.md).
 3. [Архитектура](ARCHITECTURE.md), затем [контракты](contracts/README.md), [SQL](SQL_REQUIREMENTS.md) и [владение файлами](FILE_OWNERSHIP.md).
