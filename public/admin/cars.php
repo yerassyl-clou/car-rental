@@ -38,16 +38,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         if ($errors === []) {
-            if ($action === 'create') {
-                $newId = create_car($car);
-                set_flash('Car #' . $newId . ' was added.');
-            } else {
-                if (!update_car($editId, $car)) {
-                    abort_page(404, 'Car not found.');
+            try {
+                if ($action === 'create') {
+                    $newId = create_car($car);
+                    set_flash('Car #' . $newId . ' was added.');
+                } else {
+                    if (!update_car($editId, $car)) {
+                        abort_page(404, 'Car not found.');
+                    }
+                    set_flash('Car #' . $editId . ' was updated.');
                 }
-                set_flash('Car #' . $editId . ' was updated.');
+                redirect('/admin/cars.php');
+            } catch (PDOException $error) {
+                // Категория могла исчезнуть между проверкой формы и записью машины.
+                if ((int) ($error->errorInfo[1] ?? 0) !== 1452
+                    || !str_contains($error->errorInfo[2] ?? '', 'fk_cars_category')
+                ) {
+                    throw $error;
+                }
+                $errors['category_id'] = 'Choose a category from the list.';
             }
-            redirect('/admin/cars.php');
+        }
+        if ($editId !== null && !is_array($_POST['feature_ids'] ?? [])) {
+            $storedCar = get_car($editId);
+            $car['feature_ids'] = $storedCar['feature_ids'] ?? [];
         }
         http_response_code(422);
     } elseif ($action === 'delete') {

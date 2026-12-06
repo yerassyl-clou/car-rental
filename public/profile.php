@@ -26,8 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'update_profile') {
         // Обновляем только свой профиль: id берём из сессии.
         $form = [
-            'first_name' => post_text('first_name'),
-            'last_name' => post_text('last_name'),
+            'first_name' => post_text('first_name', " \t\n\r\v"),
+            'last_name' => post_text('last_name', " \t\n\r\v"),
             'email' => post_text('email'),
         ];
         $errors = update_profile($user['id'], $form['first_name'], $form['last_name'], $form['email']);
@@ -111,19 +111,19 @@ require dirname(__DIR__) . '/app/partials/header.php';
             <div class="form-field">
                 <label for="first_name">First name</label>
                 <input class="input" id="first_name" name="first_name" maxlength="60" required
-                       value="<?= h($form['first_name']) ?>" aria-describedby="first_name-error">
+                       value="<?= h($form['first_name']) ?>" <?= field_error_attributes($errors, 'first_name') ?>>
                 <?= field_error($errors, 'first_name') ?>
             </div>
             <div class="form-field">
                 <label for="last_name">Last name</label>
                 <input class="input" id="last_name" name="last_name" maxlength="60" required
-                       value="<?= h($form['last_name']) ?>" aria-describedby="last_name-error">
+                       value="<?= h($form['last_name']) ?>" <?= field_error_attributes($errors, 'last_name') ?>>
                 <?= field_error($errors, 'last_name') ?>
             </div>
             <div class="form-field">
                 <label for="email">Email</label>
                 <input class="input" id="email" name="email" type="email" maxlength="254" required
-                       value="<?= h($form['email']) ?>" aria-describedby="email-error">
+                       value="<?= h($form['email']) ?>" <?= field_error_attributes($errors, 'email') ?>>
                 <?= field_error($errors, 'email') ?>
             </div>
             <p class="form-note">Role: <?= h($user['role']) ?></p>
@@ -187,19 +187,19 @@ require dirname(__DIR__) . '/app/partials/header.php';
                                             <input type="hidden" name="booking_id" value="<?= $bookingId ?>">
                                             <div class="form-field">
                                                 <label for="rating-<?= $bookingId ?>">Rating</label>
-                                                <select class="input" id="rating-<?= $bookingId ?>" name="rating" required>
+                                                <select class="input" id="rating-<?= $bookingId ?>" name="rating" required<?= field_error_attributes($boxErrors, 'rating', 'rating-' . $bookingId) ?>>
                                                     <option value="">Choose…</option>
                                                     <?php for ($stars = 5; $stars >= 1; $stars--): ?>
                                                         <option value="<?= $stars ?>"><?= $stars ?></option>
                                                     <?php endfor; ?>
                                                 </select>
-                                                <?= field_error($boxErrors, 'rating') ?>
+                                                <?= field_error($boxErrors, 'rating', 'rating-' . $bookingId) ?>
                                             </div>
                                             <div class="form-field">
                                                 <label for="comment-<?= $bookingId ?>">Comment</label>
                                                 <textarea class="input" id="comment-<?= $bookingId ?>" name="comment" rows="3"
-                                                          maxlength="1000" required></textarea>
-                                                <?= field_error($boxErrors, 'comment') ?>
+                                                          maxlength="1000" required<?= field_error_attributes($boxErrors, 'comment', 'comment-' . $bookingId) ?>></textarea>
+                                                <?= field_error($boxErrors, 'comment', 'comment-' . $bookingId) ?>
                                             </div>
                                             <button class="button button--primary button--small" type="submit">Send review</button>
                                         </form>

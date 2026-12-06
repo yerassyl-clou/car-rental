@@ -3,6 +3,7 @@
 
 // Названия четырёх отчётов в JSON — они совпадают с id таблиц: popular-body, revenue-body и т. д.
 const REPORT_KEYS = ['popular', 'revenue', 'ratings', 'max_bookings'];
+let reportRequest = null;
 
 // Спрашиваем подтверждение перед удалением, архивом и сменой статуса (формы с data-confirm).
 function confirmBeforeSubmit(event) {
@@ -92,14 +93,19 @@ function drawChart(popular) {
 
 // Загружаем отчёты: Fetch → PHP → SQL → JSON → обновление таблиц и графика без перезагрузки.
 async function loadReports(from, to) {
+    const request = new AbortController();
+    reportRequest = request;
     const button = document.querySelector('#report-form button[type="submit"]');
     button.disabled = true;
     showReportStatus('Loading reports…', 'loading');
 
     try {
         const url = '/api/admin/reports.php?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to);
-        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: request.signal });
         const body = await response.json();
+        if (request.signal.aborted) {
+            return;
+        }
 
         // Проверяем и HTTP-статус, и поле ok в JSON-ответе.
         if (!response.ok || !body.ok) {
@@ -117,6 +123,12 @@ async function loadReports(from, to) {
         }
         drawChart(data.popular);
 
+        // Период исправлен: убираем ошибки, выведенные при серверном GET.
+        document.getElementById('report-period-error')?.remove();
+        for (const error of document.querySelectorAll('#report-form .field-error')) {
+            error.remove();
+        }
+
         // Сохраняем период в адресной строке, чтобы обновление страницы показало те же данные.
         history.replaceState(null, '', '/admin/index.php?from=' + data.from + '&to=' + data.to);
 
@@ -127,15 +139,22 @@ async function loadReports(from, to) {
         }
     } catch (error) {
         // Сюда попадаем при сетевой ошибке или если ответ не JSON.
-        showReportStatus('Could not load reports. Check the connection and try again.', 'error');
+        if (!request.signal.aborted) {
+            showReportStatus('Could not load reports. Check the connection and try again.', 'error');
+        }
     } finally {
-        button.disabled = false;
+        if (reportRequest === request) {
+            reportRequest = null;
+            button.disabled = false;
+        }
     }
 }
 
 // Отправка формы периода: проверяем даты в браузере и загружаем отчёты без перезагрузки.
 function handleReportSubmit(event) {
     event.preventDefault();
+    // Отменяем старый запрос и при новом некорректном периоде.
+    reportRequest?.abort();
     const from = document.getElementById('from').value;
     const to = document.getElementById('to').value;
 

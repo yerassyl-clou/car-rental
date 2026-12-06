@@ -14,7 +14,10 @@ function report_period(mixed $fromValue, mixed $toValue): array
     $to = is_string($toValue) ? trim($toValue) : '';
 
     // Период по умолчанию: с первого дня этого месяца до первого дня следующего.
-    if ($from === '' && $to === '') {
+    if ($from === '' && $to === ''
+        && ($fromValue === null || is_string($fromValue))
+        && ($toValue === null || is_string($toValue))
+    ) {
         $firstDay = rental_today()->modify('first day of this month');
         return [
             'from' => $firstDay->format('Y-m-d'),

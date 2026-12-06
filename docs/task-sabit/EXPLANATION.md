@@ -29,7 +29,7 @@
 | Q04 | `get_users_with_booking_counts()` | `users LEFT JOIN bookings`, `COUNT(bookings.id)`, `GROUP BY` | Admin → Users | Alice 4, Ben 3, admin **0** |
 | Q06 | `get_bookings(?int $userId)` | `bookings JOIN users JOIN cars JOIN brands` (+ `LEFT JOIN reviews`), `ORDER BY pickup_date DESC, id DESC` | Profile и Admin → Bookings | Alice 5,1,7,3; Ben 2,4,6; admin видит 7 |
 | Q07 | `report_popular()` | 3 таблицы, `COUNT`, `GROUP BY`, `WHERE status IN (...)` + даты | Popular cars + график | Tucson 2, Camry 1, Corolla 1 |
-| Q08 | `report_revenue()` | 3 таблицы, `COUNT`, `SUM`, `GROUP BY` категория + месяц | Revenue | SUV 375.00, Sedan 76.00 |
+| Q08 | `report_revenue()` | 3 таблицы, `COUNT`, `SUM`, `GROUP BY` категория + месяц | Revenue | SUV 375.00 суммарно за период, Sedan 76.00. Если даты возврата Tucson в разных месяцах, SUV занимает две строки (225.00 и 150.00) |
 | Q09 | `report_ratings()` | 4 таблицы, `AVG`, `COUNT`, `HAVING COUNT(*) >= 2` | Average rating | Tucson 4.50 (2 отзыва) |
 | Q10 | `report_max_bookings()` | 3 таблицы, `MAX(total)`, `GROUP BY` | Largest booking | SUV 225.00, Sedan 76.00 |
 

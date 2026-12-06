@@ -62,7 +62,7 @@ require dirname(__DIR__, 2) . '/app/partials/header.php';
     </section>
 
     <?php if ($reports === null): ?>
-        <p class="alert alert--error" role="alert">Fix the period above to see the reports.</p>
+        <p id="report-period-error" class="alert alert--error" role="alert">Fix the period above to see the reports.</p>
     <?php endif; ?>
     <div class="report-grid">
         <?php foreach ($tables as $key => $table): ?>

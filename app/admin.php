@@ -65,17 +65,11 @@ function get_categories(): array
     return $statement->fetchAll();
 }
 
-// Проверяем название категории: 1–100 символов и уникальность.
-// $exceptId — id самой категории при переименовании.
-function validate_category_name(string $name, int $exceptId = 0): array
+// Проверяем формат имени. Уникальность обеспечивает ограничение в MySQL.
+function validate_category_name(string $name): array
 {
-    if ($name === '' || mb_strlen($name) > 100) {
+    if (preg_match('/\A[^\p{Cc}]{1,100}\z/u', $name) !== 1 || preg_match('/\S/u', $name) !== 1) {
         return ['name' => 'Enter a category name of 1 to 100 characters.'];
-    }
-    $statement = db()->prepare('SELECT id FROM categories WHERE name = :name AND id <> :id');
-    $statement->execute(['name' => $name, 'id' => $exceptId]);
-    if ($statement->fetch() !== false) {
-        return ['name' => 'A category with this name already exists.'];
     }
     return [];
 }
@@ -87,41 +81,27 @@ function create_category(string $name): void
     $statement->execute(['name' => $name]);
 }
 
-// UPDATE: переименовываем категорию. Возвращаем false, если её нет.
+// UPDATE: если данные не изменились, отличаем повтор имени от отсутствующей категории.
 function update_category(int $id, string $name): bool
 {
-    if (!row_exists('categories', $id)) {
-        return false;
-    }
     $statement = db()->prepare('UPDATE categories SET name = :name WHERE id = :id');
-    $statement->execute(['name' => $name, 'id' => $id]);
-    return true;
+    $statement->execute(['id' => $id, 'name' => $name]);
+    return $statement->rowCount() > 0 || row_exists('categories', $id);
 }
 
-// DELETE: удаляем категорию без машин. Возвращает 'ok', 'not_found' или 'has_cars'.
+// DELETE: FK защищает категорию с машинами, rowCount сообщает об удалённой строке.
 function delete_category(int $id): string
 {
-    if (!row_exists('categories', $id)) {
-        return 'not_found';
-    }
-
-    $statement = db()->prepare('SELECT COUNT(*) FROM cars WHERE category_id = :id');
-    $statement->execute(['id' => $id]);
-    if ((int) $statement->fetchColumn() > 0) {
-        return 'has_cars';
-    }
-
     try {
         $statement = db()->prepare('DELETE FROM categories WHERE id = :id');
         $statement->execute(['id' => $id]);
     } catch (PDOException $error) {
-        // FK cars.category_id ON DELETE RESTRICT — страховка, если машина появилась между проверкой и DELETE.
-        if ($error->getCode() === '23000') {
+        if ((int) ($error->errorInfo[1] ?? 0) === 1451) {
             return 'has_cars';
         }
         throw $error;
     }
-    return 'ok';
+    return $statement->rowCount() === 1 ? 'ok' : 'not_found';
 }
 
 // ---------- Машины ----------
@@ -215,7 +195,7 @@ function read_car_form(): array
         $errors['category_id'] = 'Choose a category from the list.';
     }
 
-    if ($car['model'] === '' || mb_strlen($car['model']) > 100) {
+    if ($car['model'] === '' || !mb_check_encoding($car['model'], 'UTF-8') || mb_strlen($car['model']) > 100) {
         $errors['model'] = 'Enter a model name of 1 to 100 characters.';
     }
 
@@ -234,7 +214,7 @@ function read_car_form(): array
         $errors['transmission'] = 'Choose automatic or manual.';
     }
 
-    if ($car['description'] === '' || mb_strlen($car['description']) > 2000) {
+    if ($car['description'] === '' || !mb_check_encoding($car['description'], 'UTF-8') || mb_strlen($car['description']) > 2000) {
         $errors['description'] = 'Enter a description of 1 to 2000 characters.';
     }
 
@@ -248,8 +228,8 @@ function read_car_form(): array
 
     // Путь к фото необязателен. Разрешаем только локальный файл в /assets/images/.
     if ($car['image_path'] !== ''
-        && (preg_match('#\A/assets/images/[a-zA-Z0-9_/-]+\.(jpg|jpeg|png|webp|svg)\z#', $car['image_path']) !== 1
-            || str_contains($car['image_path'], '..'))
+        && (strlen($car['image_path']) > 255
+            || preg_match('#\A/assets/images/(?:cars/)?[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png|webp|gif|avif|svg)\z#i', $car['image_path']) !== 1)
     ) {
         $errors['image_path'] = 'Use a local path like /assets/images/car.jpg or leave it empty.';
     }
@@ -257,6 +237,7 @@ function read_car_form(): array
     // Характеристики: каждый id должен быть числом и существовать в таблице features.
     $rawFeatures = $_POST['feature_ids'] ?? [];
     if (!is_array($rawFeatures)) {
+        $errors['feature_ids'] = 'Choose features from the list.';
         $rawFeatures = [];
     }
     foreach ($rawFeatures as $rawId) {
