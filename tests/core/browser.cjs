@@ -109,7 +109,7 @@ async function checkWithScript(page) {
   assert.equal(result.status, 200);
   assert.equal(result.body.ok, true);
   assert.equal(result.body.error, null);
-  assert.equal(result.body.data.total, 13);
+  assert.equal(result.body.data.total, 100);
   assert(result.body.data.items.length > 0);
   console.log('PASS JS validation and live catalog response via Fetch');
 }

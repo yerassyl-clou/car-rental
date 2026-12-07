@@ -267,7 +267,7 @@ contains 'Enter from 1 to 9 seats.'
 contains 'Choose automatic or manual.'
 contains 'Enter a daily rate'
 contains 'Use a local path'
-sql_is 14 "SELECT COUNT(*) FROM cars"
+sql_is 101 "SELECT COUNT(*) FROM cars"
 
 post_as admin 303 /admin/cars.php --data-urlencode action=create --data-urlencode brand_id=1 \
     --data-urlencode category_id=6 --data-urlencode model='Test Hiace' --data-urlencode model_year=2024 \

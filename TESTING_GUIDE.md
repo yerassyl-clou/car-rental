@@ -19,7 +19,7 @@ SELECT COUNT(*) AS reviews FROM reviews;
 SELECT COUNT(*) AS history FROM booking_status_history;
 ```
 
-Ожидание при свежем импорте: 9 таблиц, 3 users, 14 cars / 13 active, 7 bookings, 2 reviews, 15 history.
+Ожидание при свежем импорте: 9 таблиц, 3 users, 101 cars / 100 active, 7 bookings, 2 reviews, 15 history.
 Для каждого PR фиксируйте дату, точный коммит, версии PHP/MySQL, seed или новые fixture, результат PASS/FAIL/NOT RUN и ссылку на доказательство. Для feature tests используйте отдельную локальную базу и чистые сессии. [Состояние Foundation](docs/FOUNDATION_STATUS.md) фиксирует фактический прогон и известные ограничения.
 
 ## Проверка перед защитой

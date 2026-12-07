@@ -108,22 +108,42 @@ def verify_history(booking_id, status, total):
 
 def check_catalog(guest):
     """Сравниваем фильтры Q05, результаты пагинации и HTML с тем же запросом."""
+    total = int(sql("SELECT COUNT(*) FROM cars WHERE is_active = 1"))
     data, _ = request(guest, "/api/cars.php", 200)
-    assert data["total"] == 13 and len(data["items"]) == 12
-    assert data["total_pages"] == 2 and data["per_page"] == 12
+    assert data["total"] == total and len(data["items"]) == min(total, 12)
+    assert data["total_pages"] == (total + 11) // 12 and data["per_page"] == 12
+
+    suv_ids = list(map(int, sql("""
+        SELECT id FROM cars
+        WHERE is_active = 1 AND category_id = 2 AND daily_rate <= 75
+        ORDER BY daily_rate, id
+    """).splitlines()))
+    assert len(suv_ids) > 2
+    pages = (len(suv_ids) + 1) // 2
     filters = "category_id=2&max_price=75&sort=price_asc&per_page=2"
-    for page, ids in [(1, [9, 4]), (2, [3]), (99, [])]:
+    for page in range(1, pages + 2):
+        ids = suv_ids[(page - 1) * 2:page * 2]
         query = f"?{filters}&page={page}"
         data, _ = request(guest, "/api/cars.php" + query, 200)
-        assert [car["id"] for car in data["items"]] == ids and data["total"] == 3
-        assert data["page"] == page and data["total_pages"] == 2
+        assert [car["id"] for car in data["items"]] == ids and data["total"] == len(suv_ids)
+        assert data["page"] == page and data["total_pages"] == pages
         html, _ = request(guest, "/cars.php" + query, 200)
         assert list(map(int, re.findall(r'data-car-id="(\d+)"', html))) == ids
-        assert "3 cars found." in html and "Reset filters" in html
+        assert f"{len(suv_ids)} cars found." in html and "Reset filters" in html
+
+    van_ids = list(map(int, sql("""
+        SELECT cars.id FROM cars JOIN brands ON brands.id = cars.brand_id
+        WHERE cars.is_active = 1 AND cars.category_id = 6
+        ORDER BY brands.name, cars.model, cars.id
+    """).splitlines()))
+    vans, _ = request(guest, "/api/cars.php?category_id=6&per_page=24", 200)
+    assert vans["total"] == len(van_ids)
+    assert [car["id"] for car in vans["items"]] == van_ids[:24]
+    assert all(car["category"] == "Van" and car["image_path"] for car in vans["items"])
 
     data, _ = request(guest, "/api/cars.php?q=caMRy&brand_id=1&category_id=1&min_price=50", 200)
     assert [car["id"] for car in data["items"]] == [1]
-    for query in ("q=%25", "category_id=6", "brand_id=1000"):
+    for query in ("q=%25", "category_id=1000", "brand_id=1000"):
         assert request(guest, "/api/cars.php?" + query, 200)[0]["total"] == 0
     for query in ("sort=bad", "page=0", "per_page=25", "q[]=x",
                   "min_price=1.231", "min_price=90&max_price=50",
@@ -150,7 +170,8 @@ def check_catalog(guest):
         sql("UPDATE cars SET image_path = '/assets/images/volkswagen-golf.webp', updated_at = updated_at WHERE id = 10")
     request(guest, "/car-details.php?id=14", 404)
     request(guest, "/car-details.php?id[]=1", 400)
-    print("PASS T17, Q01/Q02/Q05: 13 cars, pages [9,4]/[3], filters, HTML parity and details")
+    print(f"PASS T17, Q01/Q02/Q05: {total} active cars, {pages} SUV pages, "
+          f"{len(van_ids)} vans, filters, HTML parity and details")
 
 
 def check_quotes(guest):
