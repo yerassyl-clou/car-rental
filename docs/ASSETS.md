@@ -23,6 +23,10 @@
 | 13 | Kia EV6 2023 | `kia-ev6.webp` | EV6 до рестайлинга, 2022 | [22 Kia EV6 Wind.jpg](https://commons.wikimedia.org/wiki/File:22_Kia_EV6_Wind.jpg), HJUdall | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Кадрирование, масштабирование, WebP |
 | 14 | Toyota Corolla 2020 | `toyota-corolla.webp` | седан E210, 2020 · архив | [2020 Toyota Corolla SE, front 2.29.20.jpg](https://commons.wikimedia.org/wiki/File:2020_Toyota_Corolla_SE%2C_front_2.29.20.jpg), Kevauto | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Кадрирование, масштабирование, WebP |
 
+## Дополнительные модели
+
+У 87 дополнительных моделей отдельные фотографии Wikimedia Commons. Для каждого файла в [каталоге атрибуции](https://drivego.alwaysdata.net/assets/images/cars/credits.html) указаны источник, автор и лицензия. Фотографии масштабированы и сохранены в WebP.
+
 ## Снимки из первой версии Endterm
 
 `camry.jpg` используется в главном блоке Home. Более широкая фотография серебристой Camry подходит для карточки каталога, а кадрирование в главном блоке обрезает кузов по бокам. JPEG-фотографии Civic и Tucson сохранены для совместимости со старыми путями. Первая показывает Civic предыдущего поколения на автовыставке, вторая показывает Tucson предыдущего поколения.

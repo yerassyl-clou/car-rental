@@ -4,6 +4,7 @@ const {chromium} = require('playwright');
 
 const base = process.env.DRIVEGO_TEST_URL || 'http://127.0.0.1:18083';
 const screenshots = process.env.DRIVEGO_TEST_SCREENSHOTS;
+const suvFilters = 'category_id=2&max_price=75&sort=price_asc&per_page=2';
 
 // Дата совпадает с локальным календарём сервера, а не часовым поясом браузера.
 function day(offset) {
@@ -16,6 +17,22 @@ function day(offset) {
 // Ждём конкретный результат после обновления DOM.
 async function status(page, selector, expected) {
     await page.locator(selector).filter({hasText: expected}).waitFor();
+}
+
+// Сравниваем карточки браузера с той же страницей JSON-каталога.
+async function catalogPage(page, query = '') {
+    const response = await page.request.get(base + '/api/cars.php?' + query);
+    assert.equal(response.status(), 200, query);
+    const result = await response.json();
+    assert.equal(result.ok, true, query);
+    return result.data;
+}
+
+async function assertCatalogCards(page, expected) {
+    const ids = expected.items.map(car => String(car.id));
+    assert.notEqual(ids.length, 0);
+    await page.locator(`[data-car-id="${ids[0]}"]`).waitFor();
+    assert.deepEqual(await page.locator('[data-car-id]').evaluateAll(nodes => nodes.map(node => node.dataset.carId)), ids);
 }
 
 // Входим через настоящую форму с CSRF и session cookie.
@@ -70,9 +87,14 @@ async function checkWithoutJs(browser) {
     await page.getByLabel('Sort by').selectOption('price_asc');
     await page.getByLabel('Cars per page').fill('2');
     await page.getByRole('button', {name: 'Apply filters'}).click();
-    assert.deepEqual(await page.locator('[data-car-id]').evaluateAll(nodes => nodes.map(node => node.dataset.carId)), ['9', '4']);
+    const datedSuvFilters = suvFilters + '&pickup_date=' + day(14) + '&return_date=' + day(16);
+    await assertCatalogCards(page, await catalogPage(page, datedSuvFilters + '&page=1'));
     await page.getByRole('link', {name: 'Next'}).click();
-    assert.deepEqual(await page.locator('[data-car-id]').evaluateAll(nodes => nodes.map(node => node.dataset.carId)), ['3']);
+    assert.equal(new URL(page.url()).searchParams.get('page'), '2');
+    await assertCatalogCards(page, await catalogPage(page, datedSuvFilters + '&page=2'));
+    // Ищем конкретную машину для стабильной проверки цены и бронирования.
+    await page.getByLabel('Search brand or model').fill('Tucson');
+    await page.getByRole('button', {name: 'Apply filters'}).click();
     await page.getByRole('link', {name: 'View Hyundai Tucson details'}).click();
     await page.getByRole('link', {name: 'Book this car'}).click();
     assert.equal(await page.getByLabel('Pickup date').inputValue(), day(14));
@@ -82,23 +104,29 @@ async function checkWithoutJs(browser) {
     await page.waitForURL('**/confirmation.php?id=*');
     await page.getByRole('heading', {name: 'Booking confirmation'}).waitFor();
     await page.getByText('$150.00 USD', {exact: true}).waitFor();
-    console.log('PASS T32 browser with JavaScript disabled: Home dates, [9,4]/[3], Details and HTML booking');
+    console.log('PASS T32 browser with JavaScript disabled: Home dates, SUV pages, Tucson search, Details and HTML booking');
     await context.close();
 }
 
 // Настоящий Fetch каталога обновляет текущий документ, поддерживает историю и ошибки.
 async function checkCatalogAjax(page) {
-    await page.goto(base + '/cars.php?category_id=2&max_price=75&sort=price_asc&per_page=2');
+    const [first, second, unfiltered] = await Promise.all([
+        catalogPage(page, suvFilters + '&page=1'),
+        catalogPage(page, suvFilters + '&page=2'),
+        catalogPage(page),
+    ]);
+    await page.goto(base + '/cars.php?' + suvFilters);
+    await assertCatalogCards(page, first);
     await page.evaluate(() => { window.catalogDocumentMarker = 'same document'; });
     await page.getByRole('link', {name: 'Next'}).click();
-    await page.getByRole('heading', {name: 'Hyundai Tucson'}).waitFor();
+    await assertCatalogCards(page, second);
     assert.equal(await page.evaluate(() => window.catalogDocumentMarker), 'same document');
     await page.goBack();
-    await page.getByRole('heading', {name: 'Mazda CX-5'}).waitFor();
+    await assertCatalogCards(page, first);
     assert.equal(await page.getByLabel('Maximum daily price ($)').inputValue(), '75');
 
     await page.getByRole('link', {name: 'Reset filters'}).click();
-    await status(page, '#catalog-status', '13 cars found.');
+    await status(page, '#catalog-status', `${unfiltered.total} cars found.`);
     assert.equal(await page.getByLabel('Maximum daily price ($)').inputValue(), '');
     assert.equal(await page.getByLabel('Category').inputValue(), '');
     assert.equal(await page.getByLabel('Cars per page').inputValue(), '12');
@@ -128,7 +156,7 @@ async function checkCatalogAjax(page) {
     await page.getByRole('button', {name: 'Apply filters'}).click();
     await page.locator('#error-min_price').filter({hasText: 'Enter a price with up to two decimal places.'}).waitFor();
     await page.getByRole('link', {name: 'Reset filters'}).click();
-    await status(page, '#catalog-status', '13 cars found.');
+    await status(page, '#catalog-status', `${unfiltered.total} cars found.`);
     assert.equal(await page.evaluate(() => window.catalogDocumentMarker), 'same document');
 
     if (screenshots) {

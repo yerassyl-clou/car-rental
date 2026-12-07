@@ -9,7 +9,7 @@
       <a href="/cars.php">Cars</a>
       <a href="/about.php">About</a>
       <a href="/contact.php">Contact</a>
-      <a href="https://github.com/yerassyl-clou/car-rental/blob/main/docs/ASSETS.md">Photo credits</a>
+      <a href="/assets/images/cars/credits.html">Photo credits</a>
     </nav>
     <small>© <?= date('Y') ?> DriveGo</small>
   </div>

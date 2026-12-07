@@ -76,7 +76,7 @@ json_response() {
         if ($valid && $result->ok === true && $result->error === null) {
             $data = $result->data;
             $valid = match ($kind) {
-                "catalog" => is_array($data->items ?? null) && ($data->total ?? null) === 13,
+                "catalog" => is_array($data->items ?? null) && ($data->total ?? null) === 100,
                 "availability" => ($data->car_id ?? null) === 1
                     && ($data->days ?? null) === 1 && is_bool($data->available ?? null),
                 "reports" => is_array($data->popular ?? null) && $data->popular !== []
